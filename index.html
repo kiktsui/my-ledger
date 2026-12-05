@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="日常記帳" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+
   <title>日常記帳 · 離線理財帳本</title>
   <style>
     :root,
@@ -962,6 +964,45 @@
         document.querySelectorAll("[data-theme-pick]").forEach((btn) => {
           btn.classList.toggle("active", btn.getAttribute("data-theme-pick") === key);
         });
+        updateAppIcon(key);
+      }
+
+      function updateAppIcon(themeKey) {
+        const linkEl = document.getElementById("apple-touch-icon");
+        if (!linkEl) return;
+        const canvas = document.createElement("canvas");
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const palettes = {
+          furuya: { bg: "#fce4e9", ring: "#d96b82", emoji: "📚" },
+          donald: { bg: "#dff1ff", ring: "#0072ce", emoji: "🦆" },
+          christmas: { bg: "#1b4332", ring: "#f59f00", emoji: "🎄" },
+          frost: { bg: "#e1eff9", ring: "#1d6fa5", emoji: "❄️" }
+        };
+        const p = palettes[themeKey] || palettes.furuya;
+
+        ctx.fillStyle = p.bg;
+        ctx.fillRect(0, 0, 180, 180);
+
+        ctx.strokeStyle = p.ring;
+        ctx.lineWidth = 6;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.arc(90, 90, 68, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.font = '76px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.emoji, 90, 94);
+
+        try {
+          linkEl.href = canvas.toDataURL("image/png");
+        } catch (_e) {}
       }
 
       function switchTab(tabName) {
